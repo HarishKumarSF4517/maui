@@ -6,14 +6,14 @@ public partial class ScrollViewOptionsPage : ContentPage
 
 	public ScrollViewOptionsPage(ScrollViewViewModel viewModel)
 	{
-		InitializeComponent();
 		_viewModel = viewModel;
+		InitializeComponent();
 		BindingContext = _viewModel;
 	}
 
-	private void ApplyButton_Clicked(object sender, EventArgs e)
+	private async void ApplyButton_Clicked(object sender, EventArgs e)
 	{
-		Navigation.PopAsync();
+		await Navigation.PopAsync(animated: false);
 	}
 
 
