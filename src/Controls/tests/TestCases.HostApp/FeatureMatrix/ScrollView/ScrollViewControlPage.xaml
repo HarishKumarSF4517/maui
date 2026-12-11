@@ -21,7 +21,6 @@
             Orientation="{Binding Orientation}"
             HorizontalScrollBarVisibility="{Binding HorizontalScrollBarVisibility}"
             VerticalScrollBarVisibility="{Binding VerticalScrollBarVisibility}"
-            Scrolled="OnScrollViewScrolled"
             AutomationId="ScrollViewControl"
             ScrollToRequested="OnScrollViewScrollToRequested">
             <ContentView x:Name="ScrollViewContent"
@@ -42,7 +41,7 @@
             <Label Text="Scroll X: "
                    FontSize="14"/>
             <Label
-                Text="{Binding ScrollXInt ,Mode=TwoWay}"
+                Text="{Binding ScrollX, Source={x:Reference MyScrollView}, x:DataType=ScrollView, StringFormat='{0:F0}'}"
                 FontSize="14"
                 AutomationId="ScrollXLabel"/>
         </HorizontalStackLayout>
@@ -52,7 +51,7 @@
                 Text="Scroll Y: "
                 FontSize="14"/>
             <Label
-                Text="{Binding ScrollYInt, Mode=TwoWay}"
+                Text="{Binding ScrollY, Source={x:Reference MyScrollView}, x:DataType=ScrollView, StringFormat='{0:F0}'}"
                 FontSize="14"
                 AutomationId="ScrollYLabel"/>
         </HorizontalStackLayout>

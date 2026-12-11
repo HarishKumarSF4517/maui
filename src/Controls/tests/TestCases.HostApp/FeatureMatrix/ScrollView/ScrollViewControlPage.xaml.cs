@@ -5,7 +5,7 @@ namespace Maui.Controls.Sample;
 
 public class ScrollViewControlPage : NavigationPage
 {
-	private ScrollViewViewModel _viewModel;
+	private readonly ScrollViewViewModel _viewModel;
 
 	public ScrollViewControlPage()
 	{
@@ -16,7 +16,8 @@ public class ScrollViewControlPage : NavigationPage
 
 public partial class ScrollViewControlMainPage : ContentPage
 {
-	private ScrollViewViewModel _viewModel;
+	private readonly ScrollViewViewModel _viewModel;
+	private bool _openingOptions;
 
 	public ScrollViewControlMainPage(ScrollViewViewModel viewModel)
 	{
@@ -27,28 +28,21 @@ public partial class ScrollViewControlMainPage : ContentPage
 
 	private async void NavigateToOptionsPage_Clicked(object sender, EventArgs e)
 	{
-		BindingContext = _viewModel = new ScrollViewViewModel();
-		_viewModel.ScrollToRequestedText = "Not Raised";
-		_viewModel.ScrollX = 0;
-		_viewModel.ScrollY = 0;
-		_viewModel.ContentSize = new Size(0, 0);
-		Dispatcher.Dispatch(async () =>
-		{
-			if (_viewModel.Content != null)
-			{
-				await MyScrollView.ScrollToAsync(_viewModel.Content, ScrollToPosition.MakeVisible, false);
-			}
-		});
-		await Navigation.PushAsync(new ScrollViewOptionsPage(_viewModel));
-	}
+		if (_openingOptions)
+			return;
 
-	private void OnScrollViewScrolled(object sender, ScrolledEventArgs e)
-	{
-		if (BindingContext is ScrollViewViewModel vm)
+		_openingOptions = true;
+		try
 		{
-			vm.ScrollX = e.ScrollX;
-			vm.ScrollY = e.ScrollY;
-
+			// Reset both offsets before the default orientation disables horizontal scrolling.
+			if (MyScrollView.ScrollX != 0 || MyScrollView.ScrollY != 0)
+				await MyScrollView.ScrollToAsync(0, 0, false);
+			_viewModel.ResetToDefaults();
+			await Navigation.PushAsync(new ScrollViewOptionsPage(_viewModel), animated: false);
+		}
+		finally
+		{
+			_openingOptions = false;
 		}
 	}
 
@@ -86,6 +80,9 @@ public partial class ScrollViewControlMainPage : ContentPage
 
 	private void OnScrollViewScrollToRequested(object sender, ScrollToRequestedEventArgs e)
 	{
+		if (_openingOptions)
+			return;
+
 		if (BindingContext is ScrollViewViewModel vm)
 		{
 			vm.ScrollToRequestedText = "Raised";

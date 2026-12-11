@@ -15,10 +15,6 @@ public class ScrollViewViewModel : INotifyPropertyChanged
 	private Size _contentSize;
 	private string _contentText;
 	public string ContentSizeString => $"{ContentSize.Width:F0} x {ContentSize.Height:F0}";
-	private double _scrollX;
-	private double _scrollY;
-	public int ScrollXInt => (int)Math.Round(ScrollX);
-	public int ScrollYInt => (int)Math.Round(ScrollY);
 	private View _content;
 	private ScrollOrientation _orientation = ScrollOrientation.Vertical;
 	private string _scrollToRequestedText = "Not Raised";
@@ -31,6 +27,29 @@ public class ScrollViewViewModel : INotifyPropertyChanged
 
 	public ScrollViewViewModel()
 	{
+		ResetToDefaults();
+	}
+
+	/// <summary>
+	/// Restores the feature matrix's initial settings and clears scrolling diagnostics.
+	/// </summary>
+	public void ResetToDefaults()
+	{
+		IsVisible = true;
+		IsEnabled = true;
+		FlowDirection = FlowDirection.LeftToRight;
+		Orientation = ScrollOrientation.Vertical;
+		HorizontalScrollBarVisibility = ScrollBarVisibility.Never;
+		VerticalScrollBarVisibility = ScrollBarVisibility.Never;
+		ContentText = null;
+		ScrollToRequestedText = "Not Raised";
+		RequestedScrollX = 0;
+		RequestedScrollY = 0;
+		RequestedPosition = default;
+		RequestedAnimate = false;
+		Mode = default;
+		RequestedElementTypeName = null;
+		SelectedScrollToPosition = ScrollToPosition.MakeVisible;
 		Content = new Label
 		{
 			Text = string.Join(Environment.NewLine, Enumerable.Range(1, 60).Select(i => $"Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed euismod, urna eu tincidunt consectetur, nisi nisl aliquam enim, eget facilisis enim nisl nec elit . Sed euismod, urna eu tincidunt consectetur, nisi nisl aliquam enim Eget facilisis enim nisl nec elit Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia curae. Nullam ac erat at dui laoreet aliquet. Praesent euismod, justo at dictum facilisis, urna erat dictum enim.{i}")),
@@ -105,34 +124,6 @@ public class ScrollViewViewModel : INotifyPropertyChanged
 				_contentSize = value;
 				OnPropertyChanged();
 				OnPropertyChanged(nameof(ContentSizeString));
-			}
-		}
-	}
-
-	public double ScrollX
-	{
-		get => _scrollX;
-		set
-		{
-			if (_scrollX != value)
-			{
-				_scrollX = value;
-				OnPropertyChanged();
-				OnPropertyChanged(nameof(ScrollXInt));
-			}
-		}
-	}
-
-	public double ScrollY
-	{
-		get => _scrollY;
-		set
-		{
-			if (_scrollY != value)
-			{
-				_scrollY = value;
-				OnPropertyChanged();
-				OnPropertyChanged(nameof(ScrollYInt));
 			}
 		}
 	}
