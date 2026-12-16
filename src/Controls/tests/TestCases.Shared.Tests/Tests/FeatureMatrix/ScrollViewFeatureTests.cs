@@ -1016,7 +1016,6 @@ public class ScrollViewFeatureTests : _GalleryUITest
 
 
 #if TEST_FAILS_ON_WINDOWS && TEST_FAILS_ON_IOS && TEST_FAILS_ON_CATALYST // Issue Link : https://github.com/dotnet/maui/issues/7767, https://github.com/dotnet/maui/issues/7766, https://github.com/dotnet/maui/issues/30158
-#if TEST_FAILS_ON_CATALYST // Issue Link: https://github.com/dotnet/maui/issues/30095
 	[Test, Order(62)]
 	public void VerifyScrollViewWithRTL()
 	{
@@ -1104,7 +1103,6 @@ public class ScrollViewFeatureTests : _GalleryUITest
 #endif
 #endif
 
-#if TEST_FAILS_ON_ANDROID // Issue Link: https://github.com/dotnet/maui/issues/30081
 	[Test, Order(67)]
 	public void VerifyScrollViewWithRTLWhenOrientationBoth()
 	{
@@ -1123,9 +1121,8 @@ public class ScrollViewFeatureTests : _GalleryUITest
 		App.WaitForElement("ScrollViewControl");
 		VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
 	}
-#endif
 
-#if TEST_FAILS_ON_ANDROID && TEST_FAILS_ON_CATALYST && TEST_FAILS_ON_IOS// Issue Link for Android: https://github.com/dotnet/maui/issues/30081 and Issue Link For iOS: https://github.com/dotnet/maui/issues/30070
+#if TEST_FAILS_ON_CATALYST && TEST_FAILS_ON_IOS // Issue Link For iOS: https://github.com/dotnet/maui/issues/30070
 	[Test, Order(68)]
 	public void VerifyScrollViewWithRTLWhenHorizontalOrientation()
 	{
@@ -1238,7 +1235,6 @@ public class ScrollViewFeatureTests : _GalleryUITest
 		App.WaitForElement("ScrollViewControl");
 		VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
 	}
-#endif
 #endif
 #endif
 
