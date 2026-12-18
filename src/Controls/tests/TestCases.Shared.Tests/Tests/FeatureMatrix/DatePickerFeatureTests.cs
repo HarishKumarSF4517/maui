@@ -5,6 +5,7 @@ using UITest.Core;
 
 namespace Microsoft.Maui.TestCases.Tests;
 
+[Category(UITestCategories.DatePicker)]
 public class DatePickerFeatureTests : _GalleryUITest
 {
 	public const string DatePickerFeatureMatrix = "Date Picker Feature Matrix";
@@ -15,9 +16,7 @@ public class DatePickerFeatureTests : _GalleryUITest
 	{
 	}
 
-#if TEST_FAILS_ON_WINDOWS && TEST_FAILS_ON_IOS //Issue Link: https://github.com/dotnet/maui/issues/30736, https://github.com/dotnet/maui/issues/31167
 	[Test, Order(1)]
-	[Category(UITestCategories.DatePicker)]
 	public void DatePicker_InitialState_VerifyVisualState()
 	{
 		App.WaitForElement("DatePickerControl");
@@ -29,13 +28,12 @@ public class DatePickerFeatureTests : _GalleryUITest
         App.WaitForElement("Done");
         App.Tap("Done");
 #elif WINDOWS
-        App.Tap("25");
+		App.Tap("25");
 #endif
 		VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
 	}
 
 	[Test, Order(2)]
-	[Category(UITestCategories.DatePicker)]
 	public void DatePicker_ModifyOldDateAndNewDate_VerifyVisualState()
 	{
 		App.WaitForElement("DatePickerControl");
@@ -50,13 +48,12 @@ public class DatePickerFeatureTests : _GalleryUITest
         App.WaitForElement("Done");
         App.Tap("Done");
 #elif WINDOWS
-        App.Tap("26");
+		App.Tap("26");
 #endif
 		VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
 	}
 
 	[Test, Order(3)]
-	[Category(UITestCategories.DatePicker)]
 	public void DatePicker_OldDateAndNewDate_VerifyVisualState()
 	{
 		App.WaitForElement("DatePickerControl");
@@ -78,15 +75,14 @@ public class DatePickerFeatureTests : _GalleryUITest
         App.WaitForElement("Done");
         App.Tap("Done");
 #elif WINDOWS
-        App.Tap("27");
+		App.Tap("27");
 #endif
 		VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
 	}
-#endif
 
-#if TEST_FAILS_ON_CATALYST && TEST_FAILS_ON_WINDOWS && TEST_FAILS_ON_IOS // Issue Links - https://github.com/dotnet/maui/issues/30066, https://github.com/dotnet/maui/issues/31167
+
+#if TEST_FAILS_ON_CATALYST && TEST_FAILS_ON_WINDOWS  // Issue Links - https://github.com/dotnet/maui/issues/30066
 	[Test, Order(4)]
-	[Category(UITestCategories.DatePicker)]
 	public void DatePicker_SetCharacterSpacingAndDate_VerifyVisualState()
 	{
 		App.WaitForElement("Options");
@@ -102,7 +98,6 @@ public class DatePickerFeatureTests : _GalleryUITest
 #endif
 
 	[Test, Order(5)]
-	[Category(UITestCategories.DatePicker)]
 	public void DatePicker_DateSelectedEvent_FiresOnDateChange()
 	{
 		App.WaitForElement("Options");
@@ -117,9 +112,83 @@ public class DatePickerFeatureTests : _GalleryUITest
 		VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
 	}
 
+#if TEST_FAILS_ON_CATALYST // Issue Links - https://github.com/dotnet/maui/issues/20904, https://github.com/dotnet/maui/issues/30065
+	[Test, Order(7)]
+	public void DatePicker_SetDateAndTextColor_VerifyVisualState()
+	{
+		App.WaitForElement("Options");
+		App.Tap("Options");
+		App.WaitForElement("TextColorGreenButton");
+		App.Tap("TextColorGreenButton");
+		App.WaitForElement("Apply");
+		App.Tap("Apply");
+		App.WaitForElementTillPageNavigationSettled("DatePickerControl");
+		VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
+	}
+
+	[Test, Order(8)]
+	public void DatePicker_SetDateAndFlowDirection_VerifyVisualState()
+	{
+		App.WaitForElement("Options");
+		App.Tap("Options");
+		App.WaitForElement("FlowDirectionRTL");
+		App.Tap("FlowDirectionRTL");
+		App.WaitForElement("Apply");
+		App.Tap("Apply");
+		App.WaitForElementTillPageNavigationSettled("DatePickerControl");
+		VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
+	}
+
+	[Test, Order(9)]
+	public void DatePicker_SetFontAttributesAndFontFamily_VerifyVisualState()
+	{
+		App.WaitForElement("Options");
+		App.Tap("Options");
+		App.WaitForElement("FontAttributesItalicButton");
+		App.Tap("FontAttributesItalicButton");
+		App.WaitForElement("FontFamilyDokdoButton");
+		App.Tap("FontFamilyDokdoButton");
+		App.WaitForElement("Apply");
+		App.Tap("Apply");
+		App.WaitForElementTillPageNavigationSettled("DatePickerControl");
+		VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
+	}
+
+	[Test, Order(10)]
+	public void DatePicker_SetFontAttributesAndFontSize_VerifyVisualState()
+	{
+		App.WaitForElement("Options");
+		App.Tap("Options");
+		App.WaitForElement("FontAttributesItalicButton");
+		App.Tap("FontAttributesItalicButton");
+		App.WaitForElement("FontSizeEntry");
+		App.ClearText("FontSizeEntry");
+		App.EnterText("FontSizeEntry", "20");
+		App.WaitForElement("Apply");
+		App.Tap("Apply");
+		App.WaitForElementTillPageNavigationSettled("DatePickerControl");
+		VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
+	}
+
+	[Test, Order(12)]
+	public void DatePicker_SetFontFamilyAndFontSize_VerifyVisualState()
+	{
+		App.WaitForElement("Options");
+		App.Tap("Options");
+		App.WaitForElement("FontFamilyDokdoButton");
+		App.Tap("FontFamilyDokdoButton");
+		App.WaitForElement("FontSizeEntry");
+		App.ClearText("FontSizeEntry");
+		App.EnterText("FontSizeEntry", "20");
+		App.WaitForElement("Apply");
+		App.Tap("Apply");
+		App.WaitForElementTillPageNavigationSettled("DatePickerControl");
+		VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
+	}
+#endif
+
 #if TEST_FAILS_ON_IOS && TEST_FAILS_ON_CATALYST && TEST_FAILS_ON_WINDOWS // Issue Links - https://github.com/dotnet/maui/issues/23793, https://github.com/dotnet/maui/issues/29099, https://github.com/dotnet/maui/issues/30011
 	[Test, Order(6)]
-	[Category(UITestCategories.DatePicker)]
 	public void DatePicker_SetDateAndFormat_VerifyVisualState()
 	{
 		App.WaitForElement("Options");
@@ -139,95 +208,8 @@ public class DatePickerFeatureTests : _GalleryUITest
         VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
 #endif
 	}
-#endif
 
-#if TEST_FAILS_ON_CATALYST && TEST_FAILS_ON_IOS // Issue Links -https://github.com/dotnet/maui/issues/20904, https://github.com/dotnet/maui/issues/31167
-	[Test, Order(7)]
-	[Category(UITestCategories.DatePicker)]
-	public void DatePicker_SetDateAndTextColor_VerifyVisualState()
-	{
-		App.WaitForElement("Options");
-		App.Tap("Options");
-		App.WaitForElement("TextColorGreenButton");
-		App.Tap("TextColorGreenButton");
-		App.WaitForElement("Apply");
-		App.Tap("Apply");
-		App.WaitForElementTillPageNavigationSettled("DatePickerControl");
-		VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
-	}
-#endif
-
-#if TEST_FAILS_ON_IOS && TEST_FAILS_ON_CATALYST // Issue Links - https://github.com/dotnet/maui/issues/30065
-	[Test, Order(8)]
-	[Category(UITestCategories.DatePicker)]
-	public void DatePicker_SetDateAndFlowDirection_VerifyVisualState()
-	{
-		App.WaitForElement("Options");
-		App.Tap("Options");
-		App.WaitForElement("FlowDirectionRTL");
-		App.Tap("FlowDirectionRTL");
-		App.WaitForElement("Apply");
-		App.Tap("Apply");
-		App.WaitForElementTillPageNavigationSettled("DatePickerControl");
-		VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
-	}
-#endif
-
-#if TEST_FAILS_ON_CATALYST && TEST_FAILS_ON_IOS // Issue Link: https://github.com/dotnet/maui/issues/31167
-	[Test, Order(9)]
-	[Category(UITestCategories.DatePicker)]
-	public void DatePicker_SetFontAttributesAndFontFamily_VerifyVisualState()
-	{
-		App.WaitForElement("Options");
-		App.Tap("Options");
-		App.WaitForElement("FontAttributesItalicButton");
-		App.Tap("FontAttributesItalicButton");
-		App.WaitForElement("FontFamilyDokdoButton");
-		App.Tap("FontFamilyDokdoButton");
-		App.WaitForElement("Apply");
-		App.Tap("Apply");
-		App.WaitForElementTillPageNavigationSettled("DatePickerControl");
-		VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
-	}
- 
-	[Test, Order(10)]
-	[Category(UITestCategories.DatePicker)]
-	public void DatePicker_SetFontAttributesAndFontSize_VerifyVisualState()
-	{
-		App.WaitForElement("Options");
-		App.Tap("Options");
-		App.WaitForElement("FontAttributesItalicButton");
-		App.Tap("FontAttributesItalicButton");
-		App.WaitForElement("FontSizeEntry");
-		App.ClearText("FontSizeEntry");
-		App.EnterText("FontSizeEntry", "20");
-		App.WaitForElement("Apply");
-		App.Tap("Apply");
-		App.WaitForElementTillPageNavigationSettled("DatePickerControl");
-		VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
-	}
-	
-	[Test, Order(12)]
-	[Category(UITestCategories.DatePicker)]
-	public void DatePicker_SetFontFamilyAndFontSize_VerifyVisualState()
-	{
-		App.WaitForElement("Options");
-		App.Tap("Options");
-		App.WaitForElement("FontFamilyDokdoButton");
-		App.Tap("FontFamilyDokdoButton");
-		App.WaitForElement("FontSizeEntry");
-		App.ClearText("FontSizeEntry");
-		App.EnterText("FontSizeEntry", "20");
-		App.WaitForElement("Apply");
-		App.Tap("Apply");
-		App.WaitForElementTillPageNavigationSettled("DatePickerControl");
-		VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
-	}
-#endif
-
-#if TEST_FAILS_ON_IOS && TEST_FAILS_ON_CATALYST && TEST_FAILS_ON_WINDOWS // Issue Links - https://github.com/dotnet/maui/issues/23793, https://github.com/dotnet/maui/issues/29099, https://github.com/dotnet/maui/issues/30011
 	[Test, Order(11)]
-	[Category(UITestCategories.DatePicker)]
 	public void DatePicker_SetFontAttributesAndFormat_VerifyVisualState()
 	{
 		App.WaitForElement("Options");
@@ -244,11 +226,8 @@ public class DatePickerFeatureTests : _GalleryUITest
 		App.WaitForElementTillPageNavigationSettled("DatePickerControl");
 		VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
 	}
-#endif
 
-#if TEST_FAILS_ON_IOS && TEST_FAILS_ON_CATALYST && TEST_FAILS_ON_WINDOWS // Issue Links - https://github.com/dotnet/maui/issues/23793, https://github.com/dotnet/maui/issues/29099, https://github.com/dotnet/maui/issues/30011
 	[Test, Order(13)]
-	[Category(UITestCategories.DatePicker)]
 	public void DatePicker_SetFontFamilyAndFormat_VerifyVisualState()
 	{
 		App.WaitForElement("Options");
@@ -265,11 +244,8 @@ public class DatePickerFeatureTests : _GalleryUITest
 		App.WaitForElementTillPageNavigationSettled("DatePickerControl");
 		VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
 	}
-#endif
 
-#if TEST_FAILS_ON_IOS && TEST_FAILS_ON_CATALYST && TEST_FAILS_ON_WINDOWS // Issue Links - https://github.com/dotnet/maui/issues/23793, https://github.com/dotnet/maui/issues/29099, https://github.com/dotnet/maui/issues/30011
 	[Test, Order(14)]
-	[Category(UITestCategories.DatePicker)]
 	public void DatePicker_SetFontSizeAndFormat_VerifyVisualState()
 	{
 		App.WaitForElement("Options");
@@ -291,9 +267,7 @@ public class DatePickerFeatureTests : _GalleryUITest
 	}
 #endif
 
-#if TEST_FAILS_ON_IOS //Issue Link: https://github.com/dotnet/maui/issues/31167
 	[Test, Order(15)]
-	[Category(UITestCategories.DatePicker)]
 	public void DatePicker_SetDateAndIsEnabled_VerifyVisualState()
 	{
 		App.WaitForElement("Options");
@@ -307,10 +281,8 @@ public class DatePickerFeatureTests : _GalleryUITest
 		App.Tap("DatePickerControl");
 		VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
 	}
-#endif
 
 	[Test, Order(16)]
-	[Category(UITestCategories.DatePicker)]
 	public void DatePicker_SetDateAndIsVisible_VerifyVisualState()
 	{
 		App.WaitForElement("Options");
@@ -323,9 +295,8 @@ public class DatePickerFeatureTests : _GalleryUITest
 		VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
 	}
 
-#if TEST_FAILS_ON_WINDOWS && TEST_FAILS_ON_IOS// Issue Links - https://github.com/dotnet/maui/issues/29812, https://github.com/dotnet/maui/issues/31167
+#if TEST_FAILS_ON_WINDOWS // Issue Links - https://github.com/dotnet/maui/issues/29812
 	[Test, Order(17)]
-	[Category(UITestCategories.DatePicker)]
 	public void DatePicker_SetDateAndShadowOpacity_VerifyVisualState()
 	{
 		App.WaitForElement("Options");
@@ -340,7 +311,6 @@ public class DatePickerFeatureTests : _GalleryUITest
 #endif
 
 	[Test, Order(18)]
-	[Category(UITestCategories.DatePicker)]
 	public void DatePicker_SetMinimumDateAndDate_VerifyVisualState()
 	{
 		App.WaitForElement("Options");
@@ -364,7 +334,6 @@ public class DatePickerFeatureTests : _GalleryUITest
 	}
 
 	[Test, Order(19)]
-	[Category(UITestCategories.DatePicker)]
 	public void DatePicker_SetMaximumDateAndDate_VerifyVisualState()
 	{
 		App.WaitForElement("Options");
@@ -387,9 +356,8 @@ public class DatePickerFeatureTests : _GalleryUITest
 		VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
 	}
 
-#if TEST_FAILS_ON_CATALYST && TEST_FAILS_ON_WINDOWS // Issue Links - https://github.com/dotnet/maui/issues/30011
+#if TEST_FAILS_ON_CATALYST && TEST_FAILS_ON_WINDOWS // Issue Links - https://github.com/dotnet/maui/issues/30011, https://github.com/dotnet/maui/issues/30154
 	[Test, Order(20)]
-	[Category(UITestCategories.DatePicker)]
 	public void DatePicker_Format_D_LongDatePattern()
 	{
 		App.WaitForElement("Options");
@@ -404,11 +372,8 @@ public class DatePickerFeatureTests : _GalleryUITest
 		App.WaitForElementTillPageNavigationSettled("DatePickerControl");
 		VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
 	}
-#endif
 
-#if TEST_FAILS_ON_CATALYST && TEST_FAILS_ON_WINDOWS // Issue Links - https://github.com/dotnet/maui/issues/30154
 	[Test, Order(21)]
-	[Category(UITestCategories.DatePicker)]
 	public void DatePicker_Format_f_FullDateShortTime()
 	{
 		App.WaitForElement("Options");
@@ -423,11 +388,8 @@ public class DatePickerFeatureTests : _GalleryUITest
 		App.WaitForElementTillPageNavigationSettled("DatePickerControl");
 		VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
 	}
-#endif
 
-#if TEST_FAILS_ON_CATALYST && TEST_FAILS_ON_WINDOWS // Issue Links - https://github.com/dotnet/maui/issues/30154
 	[Test, Order(22)]
-	[Category(UITestCategories.DatePicker)]
 	public void DatePicker_Format_F_FullDateLongTime()
 	{
 		App.WaitForElement("Options");
@@ -442,11 +404,8 @@ public class DatePickerFeatureTests : _GalleryUITest
 		App.WaitForElementTillPageNavigationSettled("DatePickerControl");
 		VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
 	}
-#endif
 
-#if TEST_FAILS_ON_CATALYST && TEST_FAILS_ON_WINDOWS // Issue Links - https://github.com/dotnet/maui/issues/30154
 	[Test, Order(23)]
-	[Category(UITestCategories.DatePicker)]
 	public void DatePicker_SetFontAttributesAndFormat_f_VerifyVisualState()
 	{
 		App.WaitForElement("Options");
@@ -463,11 +422,8 @@ public class DatePickerFeatureTests : _GalleryUITest
 		App.WaitForElementTillPageNavigationSettled("DatePickerControl");
 		VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
 	}
-#endif
 
-#if TEST_FAILS_ON_CATALYST && TEST_FAILS_ON_WINDOWS // Issue Links - https://github.com/dotnet/maui/issues/30154
 	[Test, Order(24)]
-	[Category(UITestCategories.DatePicker)]
 	public void DatePicker_SetFontFamilyAndFormat_f_VerifyVisualState()
 	{
 		App.WaitForElement("Options");
@@ -484,11 +440,8 @@ public class DatePickerFeatureTests : _GalleryUITest
 		App.WaitForElementTillPageNavigationSettled("DatePickerControl");
 		VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
 	}
-#endif
 
-#if TEST_FAILS_ON_CATALYST && TEST_FAILS_ON_WINDOWS // Issue Links - https://github.com/dotnet/maui/issues/30154
 	[Test, Order(25)]
-	[Category(UITestCategories.DatePicker)]
 	public void DatePicker_SetFontSizeAndFormat_f_VerifyVisualState()
 	{
 		App.WaitForElement("Options");
@@ -512,7 +465,6 @@ public class DatePickerFeatureTests : _GalleryUITest
 
 #if TEST_FAILS_ON_IOS && TEST_FAILS_ON_CATALYST && TEST_FAILS_ON_WINDOWS // Issue Links - https://github.com/dotnet/maui/issues/30090
 	[Test, Order(26)]
-	[Category(UITestCategories.DatePicker)]
 	public void DatePicker_SetCulture_enUS_VerifyDateFormat()
 	{
 		App.WaitForElement("Options");
@@ -534,11 +486,8 @@ public class DatePickerFeatureTests : _GalleryUITest
         VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
 #endif
 	}
-#endif
 
-#if TEST_FAILS_ON_IOS && TEST_FAILS_ON_CATALYST && TEST_FAILS_ON_WINDOWS // Issue Links - https://github.com/dotnet/maui/issues/30090
 	[Test, Order(27)]
-	[Category(UITestCategories.DatePicker)]
 	public void DatePicker_SetCulture_frFR_VerifyDateFormat()
 	{
 		App.WaitForElement("Options");
@@ -560,11 +509,8 @@ public class DatePickerFeatureTests : _GalleryUITest
         VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
 #endif
 	}
-#endif
 
-#if TEST_FAILS_ON_IOS && TEST_FAILS_ON_CATALYST && TEST_FAILS_ON_WINDOWS // Issue Links - https://github.com/dotnet/maui/issues/30090
 	[Test, Order(28)]
-	[Category(UITestCategories.DatePicker)]
 	public void DatePicker_SetCulture_jaJP_VerifyDateFormat()
 	{
 		App.WaitForElement("Options");
@@ -586,11 +532,8 @@ public class DatePickerFeatureTests : _GalleryUITest
         VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
 #endif
 	}
-#endif
 
-#if TEST_FAILS_ON_IOS && TEST_FAILS_ON_CATALYST && TEST_FAILS_ON_WINDOWS // Issue Links - https://github.com/dotnet/maui/issues/30090
 	[Test, Order(29)]
-	[Category(UITestCategories.DatePicker)]
 	public void DatePicker_SetCulture_svFI_VerifyDateFormat()
 	{
 		App.WaitForElement("Options");
@@ -608,6 +551,173 @@ public class DatePickerFeatureTests : _GalleryUITest
 #if ANDROID
 		var cultureFormatText = App.WaitForElement("CultureFormatLabel").GetText();
 		Assert.That(cultureFormatText, Is.EqualTo("Culture: sv-FI, Date: 2026-12-24 00:00:00"));
+#else
+        VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
+#endif
+	}
+#endif
+
+#if TEST_FAILS_ON_ANDROID // The DatePicker occupies the Screen and not able to access the label behind
+	[Test, Order(30)]
+	public void DatePicker_SetIsOpen_VerifyOpenedEventFires()
+	{
+		App.WaitForElement("Options");
+		App.Tap("Options");
+		App.WaitForElement("IsOpenTrueRadioButton");
+		App.Tap("IsOpenTrueRadioButton");
+		App.WaitForElement("Apply");
+		App.Tap("Apply");
+		App.WaitForElementTillPageNavigationSettled("DatePickerControl");
+		Assert.That(App.WaitForElement("DropdownStateLabel").GetText(), Is.EqualTo("Opened"));
+	}
+
+	[Test, Order(31)]
+	public void DatePicker_SetIsOpen_VerifyClosedEventFires()
+	{
+		App.WaitForElement("Options");
+		App.Tap("Options");
+		App.WaitForElement("IsOpenTrueRadioButton");
+		App.Tap("IsOpenTrueRadioButton");
+		App.WaitForElement("Apply");
+		App.Tap("Apply");
+		App.WaitForElementTillPageNavigationSettled("DatePickerControl");
+#if IOS
+		App.WaitForElement("Done");
+		App.Tap("Done");
+#elif MACCATALYST
+		App.WaitForElement("CloseDatePickerButton");
+		App.Tap("CloseDatePickerButton");
+#elif WINDOWS
+		// Dismiss the calendar flyout by tapping the day cell for the 25th. The
+		// DatePicker Date is always reset to 12/24 (see
+		// DatePickerViewModel.ResetToDefaults) before this test runs, so "25" is a
+		// deterministic, always-visible day cell in the default month view.
+		App.Tap("25");
+#endif
+		Assert.That(App.WaitForElement("DropdownStateLabel").GetText(), Is.EqualTo("Closed"));
+	}
+#endif
+
+	[Test, Order(32)]
+	public void DatePicker_SetFontAutoScalingEnabled_VerifyVisualState()
+	{
+		App.WaitForElement("Options");
+		App.Tap("Options");
+		App.WaitForElement("FontAutoScalingEnabledFalseRadioButton");
+		App.Tap("FontAutoScalingEnabledFalseRadioButton");
+		App.WaitForElement("Apply");
+		App.Tap("Apply");
+		App.WaitForElementTillPageNavigationSettled("DatePickerControl");
+		VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
+	}
+
+	[Test, Order(33)]
+	public void DatePicker_SetBackground_VerifyVisualState()
+	{
+		App.WaitForElement("Options");
+		App.Tap("Options");
+		App.WaitForElement("BackgroundYellowButton");
+		App.Tap("BackgroundYellowButton");
+		App.WaitForElement("Apply");
+		App.Tap("Apply");
+		App.WaitForElementTillPageNavigationSettled("DatePickerControl");
+		VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
+	}
+
+	[Test, Order(34)]
+	public void DatePicker_SetMinimumMaximumDateAndDate_VerifyVisualState()
+	{
+		App.WaitForElement("Options");
+		App.Tap("Options");
+		App.WaitForElement("MinimumDateEntry");
+		App.ClearText("MinimumDateEntry");
+		App.EnterText("MinimumDateEntry", "12/24/2024");
+		App.WaitForElement("SetMinimumDateButton");
+		App.Tap("SetMinimumDateButton");
+		App.WaitForElement("MaximumDateEntry");
+		App.ClearText("MaximumDateEntry");
+		App.EnterText("MaximumDateEntry", "12/24/2028");
+		App.WaitForElement("SetMaximumDateButton");
+		App.Tap("SetMaximumDateButton");
+		App.WaitForElement("DateEntry");
+		App.ClearText("DateEntry");
+		App.EnterText("DateEntry", "06/15/2026");
+		App.WaitForElement("SetDateButton");
+		App.Tap("SetDateButton");
+		App.WaitForElement("Apply");
+		App.Tap("Apply");
+		App.WaitForElementTillPageNavigationSettled("DatePickerControl");
+		App.WaitForElement("CultureFormatLabel");
+		App.Tap("CultureFormatLabel");
+		VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
+	}
+
+#if TEST_FAILS_ON_IOS && TEST_FAILS_ON_CATALYST && TEST_FAILS_ON_WINDOWS // Issue Links - https://github.com/dotnet/maui/issues/30090
+	[Test, Order(35)]
+	public void DatePicker_SetFormatAndCulture_VerifyDateFormat()
+	{
+		App.WaitForElement("Options");
+		App.Tap("Options");
+		App.WaitForElement("FormatEntry");
+		App.ClearText("FormatEntry");
+		App.EnterText("FormatEntry", "D");
+		App.WaitForElement("SetFormatButton");
+		App.Tap("SetFormatButton");
+		App.WaitForElement("CultureFrButton");
+		App.Tap("CultureFrButton");
+		App.WaitForElement("DateEntry");
+		App.ClearText("DateEntry");
+		App.EnterText("DateEntry", "12/24/2026");
+		App.WaitForElement("SetDateButton");
+		App.Tap("SetDateButton");
+		App.WaitForElement("Apply");
+		App.Tap("Apply");
+		App.WaitForElementTillPageNavigationSettled("DatePickerControl");
+		VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
+	}
+
+	// Regression test for https://github.com/dotnet/maui/issues/30090:
+	// verifies that applying a new culture in a later session does not retain a
+	// previously-applied culture's formatting (i.e. the culture change actually
+	// takes effect at runtime rather than being cached/stale).
+	[Test, Order(36)]
+	public void DatePicker_ChangeCultureAcrossMultipleSessions_VerifyDateFormatUpdates()
+	{
+		App.WaitForElement("Options");
+		App.Tap("Options");
+		App.WaitForElement("CultureJpButton");
+		App.Tap("CultureJpButton");
+		App.WaitForElement("DateEntry");
+		App.ClearText("DateEntry");
+		App.EnterText("DateEntry", "12/24/2026");
+		App.WaitForElement("SetDateButton");
+		App.Tap("SetDateButton");
+		App.WaitForElement("Apply");
+		App.Tap("Apply");
+		App.WaitForElementTillPageNavigationSettled("DatePickerControl");
+#if ANDROID
+		var jaCultureFormatText = App.WaitForElement("CultureFormatLabel").GetText();
+		Assert.That(jaCultureFormatText, Is.EqualTo("Culture: ja-JP, Date: 2026/12/24 0:00:00"));
+#else
+        VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
+#endif
+
+		// Re-enter Options (resets to defaults, i.e. en-US) and set a different date
+		// without explicitly touching Culture, to confirm the previously-applied
+		// ja-JP formatting from the prior session does not leak into this one.
+		App.WaitForElement("Options");
+		App.Tap("Options");
+		App.WaitForElement("DateEntry");
+		App.ClearText("DateEntry");
+		App.EnterText("DateEntry", "01/05/2027");
+		App.WaitForElement("SetDateButton");
+		App.Tap("SetDateButton");
+		App.WaitForElement("Apply");
+		App.Tap("Apply");
+		App.WaitForElementTillPageNavigationSettled("DatePickerControl");
+#if ANDROID
+		var defaultCultureFormatText = App.WaitForElement("CultureFormatLabel").GetText();
+		Assert.That(defaultCultureFormatText, Is.EqualTo("Culture: en-US, Date: 1/5/2027 12:00:00 AM"));
 #else
         VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
 #endif
