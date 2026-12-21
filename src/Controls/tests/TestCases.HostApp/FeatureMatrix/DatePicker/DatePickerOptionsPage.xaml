@@ -292,6 +292,7 @@
               <Label Grid.Row="14"
                      Grid.Column="0"
                      Text="FontAutoScalingEnabled:"
+                     FontSize="8"
                      VerticalOptions="Center"/>
               <HorizontalStackLayout Grid.Row="14"
                                      Grid.Column="1"

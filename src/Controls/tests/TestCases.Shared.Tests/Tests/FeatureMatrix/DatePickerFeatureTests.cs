@@ -25,8 +25,8 @@ public class DatePickerFeatureTests : _GalleryUITest
 		App.WaitForElement("OK");
 		App.Tap("OK");
 #elif IOS
-        App.WaitForElement("Done");
-        App.Tap("Done");
+		App.WaitForElement("Done");
+		App.Tap("Done");
 #elif WINDOWS
 		App.Tap("25");
 #endif
@@ -45,8 +45,8 @@ public class DatePickerFeatureTests : _GalleryUITest
 		Assert.That(App.WaitForElement("NewDateSelectedLabel").GetText(), Is.EqualTo("12/26/2025 12:00:00 AM"));
 		Assert.That(App.WaitForElement("OldDateSelectedLabel").GetText(), Is.EqualTo("12/24/2025 12:00:00 AM"));
 #elif IOS
-        App.WaitForElement("Done");
-        App.Tap("Done");
+		App.WaitForElement("Done");
+		App.Tap("Done");
 #elif WINDOWS
 		App.Tap("26");
 #endif
@@ -72,8 +72,8 @@ public class DatePickerFeatureTests : _GalleryUITest
 		Assert.That(App.WaitForElement("NewDateSelectedLabel").GetText(), Is.EqualTo("12/26/2025 12:00:00 AM"));
 		Assert.That(App.WaitForElement("OldDateSelectedLabel").GetText(), Is.EqualTo("12/24/2025 12:00:00 AM"));
 #elif IOS
-        App.WaitForElement("Done");
-        App.Tap("Done");
+		App.WaitForElement("Done");
+		App.Tap("Done");
 #elif WINDOWS
 		App.Tap("27");
 #endif
@@ -81,7 +81,7 @@ public class DatePickerFeatureTests : _GalleryUITest
 	}
 
 
-#if TEST_FAILS_ON_CATALYST && TEST_FAILS_ON_WINDOWS  // Issue Links - https://github.com/dotnet/maui/issues/30066
+#if TEST_FAILS_ON_CATALYST  //Issue Links - https://github.com/dotnet/maui/issues/30066
 	[Test, Order(4)]
 	public void DatePicker_SetCharacterSpacingAndDate_VerifyVisualState()
 	{
@@ -555,6 +555,69 @@ public class DatePickerFeatureTests : _GalleryUITest
         VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
 #endif
 	}
+
+	[Test, Order(35)]
+	public void DatePicker_SetFormatAndCulture_VerifyDateFormat()
+	{
+		App.WaitForElement("Options");
+		App.Tap("Options");
+		App.WaitForElement("FormatEntry");
+		App.ClearText("FormatEntry");
+		App.EnterText("FormatEntry", "D");
+		App.WaitForElement("SetFormatButton");
+		App.Tap("SetFormatButton");
+		App.WaitForElement("CultureFrButton");
+		App.Tap("CultureFrButton");
+		App.WaitForElement("DateEntry");
+		App.ClearText("DateEntry");
+		App.EnterText("DateEntry", "12/24/2026");
+		App.WaitForElement("SetDateButton");
+		App.Tap("SetDateButton");
+		App.WaitForElement("Apply");
+		App.Tap("Apply");
+		App.WaitForElementTillPageNavigationSettled("DatePickerControl");
+		VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
+	}
+
+	[Test, Order(36)]
+	public void DatePicker_ChangeCultureAcrossMultipleSessions_VerifyDateFormatUpdates()
+	{
+		App.WaitForElement("Options");
+		App.Tap("Options");
+		App.WaitForElement("CultureJpButton");
+		App.Tap("CultureJpButton");
+		App.WaitForElement("DateEntry");
+		App.ClearText("DateEntry");
+		App.EnterText("DateEntry", "12/24/2026");
+		App.WaitForElement("SetDateButton");
+		App.Tap("SetDateButton");
+		App.WaitForElement("Apply");
+		App.Tap("Apply");
+		App.WaitForElementTillPageNavigationSettled("DatePickerControl");
+#if ANDROID
+		var jaCultureFormatText = App.WaitForElement("CultureFormatLabel").GetText();
+		Assert.That(jaCultureFormatText, Is.EqualTo("Culture: ja-JP, Date: 2026/12/24 0:00:00"));
+#else
+		VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
+#endif
+
+		App.WaitForElement("Options");
+		App.Tap("Options");
+		App.WaitForElement("DateEntry");
+		App.ClearText("DateEntry");
+		App.EnterText("DateEntry", "01/05/2027");
+		App.WaitForElement("SetDateButton");
+		App.Tap("SetDateButton");
+		App.WaitForElement("Apply");
+		App.Tap("Apply");
+		App.WaitForElementTillPageNavigationSettled("DatePickerControl");
+#if ANDROID
+		var defaultCultureFormatText = App.WaitForElement("CultureFormatLabel").GetText();
+		Assert.That(defaultCultureFormatText, Is.EqualTo("Culture: en-US, Date: 1/5/2027 12:00:00 AM"));
+#else
+		VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
+#endif
+	}
 #endif
 
 #if TEST_FAILS_ON_ANDROID // The DatePicker occupies the Screen and not able to access the label behind
@@ -652,75 +715,4 @@ public class DatePickerFeatureTests : _GalleryUITest
 		VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
 	}
 
-#if TEST_FAILS_ON_IOS && TEST_FAILS_ON_CATALYST && TEST_FAILS_ON_WINDOWS // Issue Links - https://github.com/dotnet/maui/issues/30090
-	[Test, Order(35)]
-	public void DatePicker_SetFormatAndCulture_VerifyDateFormat()
-	{
-		App.WaitForElement("Options");
-		App.Tap("Options");
-		App.WaitForElement("FormatEntry");
-		App.ClearText("FormatEntry");
-		App.EnterText("FormatEntry", "D");
-		App.WaitForElement("SetFormatButton");
-		App.Tap("SetFormatButton");
-		App.WaitForElement("CultureFrButton");
-		App.Tap("CultureFrButton");
-		App.WaitForElement("DateEntry");
-		App.ClearText("DateEntry");
-		App.EnterText("DateEntry", "12/24/2026");
-		App.WaitForElement("SetDateButton");
-		App.Tap("SetDateButton");
-		App.WaitForElement("Apply");
-		App.Tap("Apply");
-		App.WaitForElementTillPageNavigationSettled("DatePickerControl");
-		VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
-	}
-
-	// Regression test for https://github.com/dotnet/maui/issues/30090:
-	// verifies that applying a new culture in a later session does not retain a
-	// previously-applied culture's formatting (i.e. the culture change actually
-	// takes effect at runtime rather than being cached/stale).
-	[Test, Order(36)]
-	public void DatePicker_ChangeCultureAcrossMultipleSessions_VerifyDateFormatUpdates()
-	{
-		App.WaitForElement("Options");
-		App.Tap("Options");
-		App.WaitForElement("CultureJpButton");
-		App.Tap("CultureJpButton");
-		App.WaitForElement("DateEntry");
-		App.ClearText("DateEntry");
-		App.EnterText("DateEntry", "12/24/2026");
-		App.WaitForElement("SetDateButton");
-		App.Tap("SetDateButton");
-		App.WaitForElement("Apply");
-		App.Tap("Apply");
-		App.WaitForElementTillPageNavigationSettled("DatePickerControl");
-#if ANDROID
-		var jaCultureFormatText = App.WaitForElement("CultureFormatLabel").GetText();
-		Assert.That(jaCultureFormatText, Is.EqualTo("Culture: ja-JP, Date: 2026/12/24 0:00:00"));
-#else
-        VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
-#endif
-
-		// Re-enter Options (resets to defaults, i.e. en-US) and set a different date
-		// without explicitly touching Culture, to confirm the previously-applied
-		// ja-JP formatting from the prior session does not leak into this one.
-		App.WaitForElement("Options");
-		App.Tap("Options");
-		App.WaitForElement("DateEntry");
-		App.ClearText("DateEntry");
-		App.EnterText("DateEntry", "01/05/2027");
-		App.WaitForElement("SetDateButton");
-		App.Tap("SetDateButton");
-		App.WaitForElement("Apply");
-		App.Tap("Apply");
-		App.WaitForElementTillPageNavigationSettled("DatePickerControl");
-#if ANDROID
-		var defaultCultureFormatText = App.WaitForElement("CultureFormatLabel").GetText();
-		Assert.That(defaultCultureFormatText, Is.EqualTo("Culture: en-US, Date: 1/5/2027 12:00:00 AM"));
-#else
-        VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
-#endif
-	}
-#endif
 }
