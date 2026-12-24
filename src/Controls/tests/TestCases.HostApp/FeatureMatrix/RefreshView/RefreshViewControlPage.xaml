@@ -31,30 +31,63 @@
                     Grid.Column="0"
                     Grid.ColumnSpan="2"
                     VerticalOptions="Fill">
-                     <RefreshView x:Name="RefreshView"
-                                  Command="{Binding Command}"
-                                  CommandParameter="{Binding CommandParameter}"
-                                  FlowDirection="{Binding FlowDirection}"
-                                  IsEnabled="{Binding IsEnabled}"
-                                  IsRefreshEnabled="{Binding IsRefreshEnabled}"
-                                  IsVisible="{Binding IsVisible}"
-                                  IsRefreshing="{Binding IsRefreshing}"
-                                  RefreshColor="{Binding RefreshColor}"
-                                  Shadow="{Binding Shadow}"
-                                  AutomationId="RefreshView"
-                                  Refreshing="OnRefreshViewRefreshing">
+                     <Grid x:Name="ScrollViewRefreshViewContainer">
+                            <RefreshView x:Name="ScrollViewRefreshView"
+                                         Command="{Binding Command}"
+                                         CommandParameter="{Binding CommandParameter}"
+                                         FlowDirection="{Binding FlowDirection}"
+                                         IsEnabled="{Binding IsEnabled}"
+                                         IsRefreshEnabled="{Binding IsRefreshEnabled}"
+                                         IsVisible="{Binding IsVisible}"
+                                         IsRefreshing="{Binding IsRefreshing}"
+                                         RefreshColor="{Binding RefreshColor}"
+                                         Shadow="{Binding Shadow}"
+                                         AutomationId="RefreshView"
+                                         Refreshing="OnRefreshViewRefreshing">
 
-                            <ScrollView x:Name="ScrollViewContent">
-                                   <BoxView Color="{Binding BoxViewColor}"
-                                            HeightRequest="100"
-                                            WidthRequest="200"
-                                            AutomationId="BoxContent">
-                                          <BoxView.GestureRecognizers>
-                                                 <TapGestureRecognizer Tapped="OnBoxContentTapped"/>
-                                          </BoxView.GestureRecognizers>
-                                   </BoxView>
-                            </ScrollView>
-                     </RefreshView>
+                                   <ScrollView>
+                                          <BoxView Color="{Binding BoxViewColor}"
+                                                   HeightRequest="100"
+                                                   WidthRequest="200"
+                                                   HorizontalOptions="Center"
+                                                   AutomationId="BoxContent">
+                                                 <BoxView.GestureRecognizers>
+                                                        <TapGestureRecognizer Tapped="OnBoxContentTapped"/>
+                                                 </BoxView.GestureRecognizers>
+                                          </BoxView>
+                                   </ScrollView>
+                            </RefreshView>
+                     </Grid>
+
+                     <Grid x:Name="CollectionViewRefreshViewContainer"
+                           IsVisible="False">
+                            <RefreshView x:Name="CollectionViewRefreshView"
+                                         Command="{Binding Command}"
+                                         CommandParameter="{Binding CommandParameter}"
+                                         FlowDirection="{Binding FlowDirection}"
+                                         IsEnabled="{Binding IsEnabled}"
+                                         IsRefreshEnabled="{Binding IsRefreshEnabled}"
+                                         IsVisible="{Binding IsVisible}"
+                                         IsRefreshing="{Binding IsRefreshing}"
+                                         RefreshColor="{Binding RefreshColor}"
+                                         Shadow="{Binding Shadow}"
+                                         AutomationId="RefreshView"
+                                         Refreshing="OnRefreshViewRefreshing">
+
+                                   <CollectionView AutomationId="CollectionViewContent"
+                                                   ItemsSource="{Binding CollectionViewItems}">
+                                          <CollectionView.ItemTemplate>
+                                                 <DataTemplate x:DataType="x:String">
+                                                        <Label Text="{Binding .}"
+                                                               HorizontalOptions="Center"
+                                                               VerticalOptions="Center"
+                                                               FontSize="16"
+                                                               Padding="10"/>
+                                                 </DataTemplate>
+                                          </CollectionView.ItemTemplate>
+                                   </CollectionView>
+                            </RefreshView>
+                     </Grid>
               </Grid>
 
               <!-- Status Information -->
@@ -63,13 +96,19 @@
                      HorizontalOptions="Center"
                      Text="IsRefreshing:"
                      FontSize="16"/>
-              <Label Grid.Row="2"
-                     Grid.Column="1"
-                     x:Name="IsRefreshingValueLabel"
-                     HorizontalOptions="Center"
-                     Text="{Binding Source={x:Reference RefreshView}, Path=IsRefreshing}"
-                     FontSize="16"
-                     AutomationId="IsRefreshingValueLabel"/>
+              <Grid Grid.Row="2"
+                    Grid.Column="1">
+                     <Label HorizontalOptions="Center"
+                            IsVisible="{Binding Source={x:Reference ScrollViewRefreshViewContainer}, Path=IsVisible}"
+                            Text="{Binding Source={x:Reference ScrollViewRefreshView}, Path=IsRefreshing}"
+                            FontSize="16"
+                            AutomationId="IsRefreshingValueLabel"/>
+                     <Label HorizontalOptions="Center"
+                            IsVisible="{Binding Source={x:Reference CollectionViewRefreshViewContainer}, Path=IsVisible}"
+                            Text="{Binding Source={x:Reference CollectionViewRefreshView}, Path=IsRefreshing}"
+                            FontSize="16"
+                            AutomationId="IsRefreshingValueLabel"/>
+              </Grid>
 
               <Label Grid.Row="3"
                      Grid.Column="0"
@@ -88,13 +127,19 @@
                      HorizontalOptions="Center"
                      Text="IsRefreshEnabled:"
                      FontSize="16"/>
-              <Label Grid.Row="4"
-                     Grid.Column="1"
-                     x:Name="IsRefreshEnabledValueLabel"
-                     HorizontalOptions="Center"
-                     Text="{Binding Source={x:Reference RefreshView}, Path=IsRefreshEnabled}"
-                     FontSize="16"
-                     AutomationId="IsRefreshEnabledValueLabel"/>
+              <Grid Grid.Row="4"
+                    Grid.Column="1">
+                     <Label HorizontalOptions="Center"
+                            IsVisible="{Binding Source={x:Reference ScrollViewRefreshViewContainer}, Path=IsVisible}"
+                            Text="{Binding Source={x:Reference ScrollViewRefreshView}, Path=IsRefreshEnabled}"
+                            FontSize="16"
+                            AutomationId="IsRefreshEnabledValueLabel"/>
+                     <Label HorizontalOptions="Center"
+                            IsVisible="{Binding Source={x:Reference CollectionViewRefreshViewContainer}, Path=IsVisible}"
+                            Text="{Binding Source={x:Reference CollectionViewRefreshView}, Path=IsRefreshEnabled}"
+                            FontSize="16"
+                            AutomationId="IsRefreshEnabledValueLabel"/>
+              </Grid>
 
               <Label Grid.Row="5"
                      Grid.Column="0"
@@ -123,6 +168,7 @@
                             AutomationId="RefreshStatusLabel"/>
                      <Label x:Name="RefreshColorValueLabel"
                             HorizontalOptions="Center"
+                            Text="{Binding RefreshColorHex}"
                             FontSize="14"
                             AutomationId="RefreshColorValueLabel"/>
               </VerticalStackLayout>
