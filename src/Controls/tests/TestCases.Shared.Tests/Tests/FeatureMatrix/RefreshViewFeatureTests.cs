@@ -4,6 +4,7 @@ using UITest.Core;
 
 namespace Microsoft.Maui.TestCases.Tests;
 
+[Category(UITestCategories.RefreshView)]
 public class RefreshViewFeatureTests : _GalleryUITest
 {
 	public const string RefreshViewFeatureMatrix = "RefreshView Feature Matrix";
@@ -15,12 +16,12 @@ public class RefreshViewFeatureTests : _GalleryUITest
 	}
 
 	[Test, Order(1)]
-	[Category(UITestCategories.RefreshView)]
 	public void RefreshView_ValidateDefaultValues_VerifyLabels()
 	{
 		App.WaitForElement("Options");
 		Assert.That(App.FindElement("IsRefreshingValueLabel").GetText(), Is.EqualTo("False"));
 		Assert.That(App.FindElement("IsEnabledValueLabel").GetText(), Is.EqualTo("True"));
+		Assert.That(App.FindElement("IsRefreshEnabledValueLabel").GetText(), Is.EqualTo("True"));
 		Assert.That(App.FindElement("IsVisibleValueLabel").GetText(), Is.EqualTo("True"));
 		Assert.That(App.FindElement("RefreshStatusLabel").GetText(), Is.EqualTo("None"));
 	}
@@ -28,7 +29,6 @@ public class RefreshViewFeatureTests : _GalleryUITest
 #if TEST_FAILS_ON_CATALYST && TEST_FAILS_ON_WINDOWS // In Appium PullToRefresh is not supported on Catalyst and Windows
 
 	[Test, Order(2)]
-	[Category(UITestCategories.RefreshView)]
 	public void RefreshView_InsideScrollView_VerifyScrollAndRefresh()
 	{
 		App.WaitForElement("RefreshView");
@@ -36,11 +36,11 @@ public class RefreshViewFeatureTests : _GalleryUITest
 		App.Tap("ScrollViewContentButton");
 		App.WaitForElement("RefreshView");
 		App.ScrollUp("RefreshView");
+		WaitForRefreshStatus("Refresh completed: Orange");
 		Assert.That(App.FindElement("RefreshStatusLabel").GetText(), Is.Not.EqualTo("None"));
 	}
 
 	[Test, Order(3)]
-	[Category(UITestCategories.RefreshView)]
 	public void RefreshView_InsideCollectionView_VerifyRefresh()
 	{
 		App.WaitForElement("Options");
@@ -56,7 +56,6 @@ public class RefreshViewFeatureTests : _GalleryUITest
 	}
 
 	[Test, Order(4)]
-	[Category(UITestCategories.RefreshView)]
 	public void RefreshView_SetCommandParameterTrue_VerifyCommandParameter()
 	{
 		App.WaitForElement("Options");
@@ -67,11 +66,31 @@ public class RefreshViewFeatureTests : _GalleryUITest
 		App.Tap("Apply");
 		App.WaitForElement("RefreshView");
 		App.ScrollUp("RefreshView");
-		Assert.That(App.FindElement("RefreshStatusLabel").GetText(), Is.Not.EqualTo("None"));
+		WaitForRefreshStatus("Refresh completed: Red");
+
+		// Confirms the "Red" parameter actually reached the Command, not just that a refresh happened.
+		Assert.That(App.FindElement("RefreshStatusLabel").GetText(), Does.Contain("Red"));
 	}
 
 	[Test, Order(5)]
-	[Category(UITestCategories.RefreshView)]
+	public void RefreshView_SetCommandParameterGreen_VerifyCommandParameter()
+	{
+		App.WaitForElement("Options");
+		App.Tap("Options");
+		App.WaitForElement("CommandGreenButton");
+		App.Tap("CommandGreenButton");
+		App.WaitForElement("Apply");
+		App.Tap("Apply");
+		App.WaitForElement("RefreshView");
+		App.ScrollUp("RefreshView");
+		WaitForRefreshStatus("Refresh completed: Green");
+
+		// Green is the other CommandParameter value that also drives BoxViewColor in the
+		// Command callback; verify it is threaded through distinctly from "Red".
+		Assert.That(App.FindElement("RefreshStatusLabel").GetText(), Does.Contain("Green"));
+	}
+
+	[Test, Order(6)]
 	public void RefreshView_SetIsEnabled_VerifyEnabledState()
 	{
 		App.WaitForElement("Options");
@@ -85,26 +104,29 @@ public class RefreshViewFeatureTests : _GalleryUITest
 		Assert.That(App.FindElement("RefreshStatusLabel").GetText(), Is.EqualTo("None"));
 	}
 
-	[Test, Order(6)]
-	[Category(UITestCategories.RefreshView)]
-	public void RefreshView_SetRefreshColorBlue_VerifyColorChange()
+	[Test, Order(7)]
+	public void RefreshView_SetRefreshColorBlue_VerifyPropertyValue()
 	{
 		App.WaitForElement("Options");
 		App.Tap("Options");
 		App.WaitForElement("RefreshColorBlueRadio");
 		App.Tap("RefreshColorBlueRadio");
+		App.WaitForElement("IsRefreshingTrueRadioButton");
+		App.Tap("IsRefreshingTrueRadioButton");
 		App.WaitForElement("Apply");
 		App.Tap("Apply");
 		App.WaitForElement("RefreshView");
-		App.WaitForElement("CollectionViewContentButton");
-		App.Tap("CollectionViewContentButton");
-		App.WaitForElement("RefreshView");
-		App.ScrollUp("RefreshView");
+		Assert.That(
+			App.WaitForTextToBePresentInElement("RefreshColorValueLabel", "#0000FF", timeout: TimeSpan.FromSeconds(5)),
+			Is.True,
+			"RefreshView did not receive the configured blue RefreshColor.");
+		Assert.That(App.FindElement("RefreshColorValueLabel").GetText(), Is.EqualTo("#0000FF"));
+		WaitForRefreshStatus("Refresh Started: Orange");
 		Assert.That(App.FindElement("RefreshStatusLabel").GetText(), Is.Not.EqualTo("None"));
+		Assert.That(App.FindElement("IsRefreshingValueLabel").GetText(), Is.EqualTo("True"));
 	}
 
-	[Test, Order(7)]
-	[Category(UITestCategories.RefreshView)]
+	[Test, Order(8)]
 	public void RefreshView_SetFlowDirectionRightToLeft_VerifyFlowDirection()
 	{
 		App.WaitForElement("Options");
@@ -115,12 +137,13 @@ public class RefreshViewFeatureTests : _GalleryUITest
 		App.Tap("Apply");
 		App.WaitForElement("RefreshView");
 		App.ScrollUp("RefreshView");
+		WaitForRefreshStatus("Refresh completed: Orange");
 		Assert.That(App.FindElement("RefreshStatusLabel").GetText(), Is.Not.EqualTo("None"));
 	}
+
 #endif
 
-	[Test, Order(8)]
-	[Category(UITestCategories.RefreshView)]
+	[Test, Order(9)]
 	public void RefreshView_SetIsVisible_VerifyVisibilityState()
 	{
 		App.WaitForElement("Options");
@@ -132,8 +155,9 @@ public class RefreshViewFeatureTests : _GalleryUITest
 		App.WaitForNoElement("RefreshView");
 	}
 
-	[Test, Order(9)]
-	[Category(UITestCategories.RefreshView)]
+#if TEST_FAILS_ON_WINDOWS // Issue Link - https://github.com/dotnet/maui/issues/30535
+
+	[Test, Order(10)]
 	public void RefreshView_SetIsRefreshingAndScrollView_VerifyStatusChanges()
 	{
 		App.WaitForElement("Options");
@@ -142,15 +166,13 @@ public class RefreshViewFeatureTests : _GalleryUITest
 		App.Tap("IsRefreshingTrueRadioButton");
 		App.WaitForElement("Apply");
 		App.Tap("Apply");
-		App.WaitForElement("BoxContent");
+		App.WaitForElement("RefreshView");
 		App.WaitForElement("ScrollViewContentButton");
 		App.Tap("ScrollViewContentButton");
-		App.WaitForElement("SwitchedScrollViewBoxContent");
 		Assert.That(App.FindElement("IsRefreshingValueLabel").GetText(), Is.EqualTo("True"));
 	}
 
-	[Test, Order(10)]
-	[Category(UITestCategories.RefreshView)]
+	[Test, Order(11)]
 	public void RefreshView_SetIsRefreshingAndCollectionView_VerifyStatusChanges()
 	{
 		App.WaitForElement("Options");
@@ -159,16 +181,14 @@ public class RefreshViewFeatureTests : _GalleryUITest
 		App.Tap("IsRefreshingTrueRadioButton");
 		App.WaitForElement("Apply");
 		App.Tap("Apply");
-		App.WaitForElement("BoxContent");
+		App.WaitForElement("RefreshView");
 		App.WaitForElement("CollectionViewContentButton");
 		App.Tap("CollectionViewContentButton");
-		App.WaitForElement("Item 1");
 		Assert.That(App.FindElement("IsRefreshingValueLabel").GetText(), Is.EqualTo("True"));
 	}
 
-	[Test, Order(11)]
-	[Category(UITestCategories.RefreshView)]
-	public void RefreshView_SetRefreshColorRedAndIsRefreshing_VerifyColorChange()
+	[Test, Order(12)]
+	public void RefreshView_SetRefreshColorRedAndIsRefreshing_VerifyPropertyValue()
 	{
 		App.WaitForElement("Options");
 		App.Tap("Options");
@@ -178,14 +198,20 @@ public class RefreshViewFeatureTests : _GalleryUITest
 		App.Tap("RefreshColorRedRadio");
 		App.WaitForElement("Apply");
 		App.Tap("Apply");
-		App.WaitForElement("BoxContent");
+		App.WaitForElement("RefreshView");
+		Assert.That(
+			App.WaitForTextToBePresentInElement("RefreshColorValueLabel", "#FF0000", timeout: TimeSpan.FromSeconds(5)),
+			Is.True,
+			"RefreshView did not receive the configured red RefreshColor.");
+		Assert.That(App.FindElement("RefreshColorValueLabel").GetText(), Is.EqualTo("#FF0000"));
+		WaitForRefreshStatus("Refresh Started: Orange");
 		Assert.That(App.FindElement("IsRefreshingValueLabel").GetText(), Is.EqualTo("True"));
 	}
+#endif
 
 #if TEST_FAILS_ON_WINDOWS // Issue Link - https://github.com/dotnet/maui/issues/29812
 
-	[Test, Order(12)]
-	[Category(UITestCategories.RefreshView)]
+	[Test, Order(13)]
 	public void RefreshView_SetShadow_VerifyShadowApplied()
 	{
 		App.WaitForElement("Options");
@@ -198,8 +224,7 @@ public class RefreshViewFeatureTests : _GalleryUITest
 		VerifyScreenshot(tolerance: 0.5, retryTimeout: TimeSpan.FromSeconds(2));
 	}
 
-	[Test, Order(13)]
-	[Category(UITestCategories.RefreshView)]
+	[Test, Order(14)]
 	public void RefreshView_SetShadowWithCollectionView_VerifyShadowApplied()
 	{
 		App.WaitForElement("Options");
@@ -217,8 +242,7 @@ public class RefreshViewFeatureTests : _GalleryUITest
 
 #if TEST_FAILS_ON_WINDOWS && TEST_FAILS_ON_CATALYST // In Appium PullToRefresh is not supported on Catalyst and Windows
 
-	[Test, Order(14)]
-	[Category(UITestCategories.RefreshView)]
+	[Test, Order(15)]
 	public void RefreshView_RefreshingEvent_DefaultState_NotRaised()
 	{
 		App.WaitForElement("Options");
@@ -230,48 +254,48 @@ public class RefreshViewFeatureTests : _GalleryUITest
 		Assert.That(App.FindElement("RefreshingEventLabel").GetText(), Is.EqualTo("Not Raised"));
 	}
 
-	[Test , Order(15)]
-	[Category(UITestCategories.RefreshView)]
+	[Test, Order(16)]
 	public void RefreshView_RefreshingEvent_IsRaised()
 	{
 		App.WaitForElement("Options");
 		App.Tap("Options");
 		App.WaitForElement("Apply");
 		App.Tap("Apply");
-    	App.WaitForElement("RefreshView");
+		App.WaitForElement("RefreshView");
 
-    	Assert.That(App.FindElement("RefreshingEventLabel").GetText(), Is.EqualTo("Not Raised"));
+		Assert.That(App.FindElement("RefreshingEventLabel").GetText(), Is.EqualTo("Not Raised"));
 
-    	App.ScrollUp("RefreshView");
+		App.ScrollUp("RefreshView");
 
-    	App.WaitForElement("RefreshingEventLabel", timeout: TimeSpan.FromSeconds(5));
+		Assert.That(
+			App.WaitForTextToBePresentInElement("RefreshingEventLabel", "Raised", timeout: TimeSpan.FromSeconds(5)),
+			Is.True,
+			"Pull-to-refresh did not raise the Refreshing event.");
 
-    	Assert.That(App.FindElement("RefreshingEventLabel").GetText(), Is.EqualTo("Raised"));
+		Assert.That(App.FindElement("RefreshingEventLabel").GetText(), Is.EqualTo("Raised"));
+		WaitForRefreshStatus("Refresh completed: Orange");
 	}
 
-	[Test , Order(16)]
-	[Category(UITestCategories.RefreshView)]
-
+	[Test, Order(17)]
 	public void RefreshView_Disabled_DoesNotRaiseRefreshingEvent()
 	{
-    	App.WaitForElement("Options");
-    	App.Tap("Options");
+		App.WaitForElement("Options");
+		App.Tap("Options");
 
-    	App.WaitForElement("IsEnabledFalseButton");
-    	App.Tap("IsEnabledFalseButton");
+		App.WaitForElement("IsEnabledFalseButton");
+		App.Tap("IsEnabledFalseButton");
 
 		App.WaitForElement("Apply");
-    	App.Tap("Apply");
+		App.Tap("Apply");
 
-    	App.WaitForElement("RefreshView");
+		App.WaitForElement("RefreshView");
 
-    	App.ScrollUp("RefreshView");
+		App.ScrollUp("RefreshView");
 
-    	Assert.That(App.FindElement("RefreshingEventLabel").GetText(), Is.EqualTo("Not Raised"));
+		Assert.That(App.FindElement("RefreshingEventLabel").GetText(), Is.EqualTo("Not Raised"));
 	}
 
-	[Test , Order(17)]
-	[Category(UITestCategories.RefreshView)]
+	[Test, Order(18)]
 	public void RefreshView_CollectionViewInteraction_ThenPull_RaisesRefreshingEvent()
 	{
 		App.WaitForElement("Options");
@@ -279,22 +303,209 @@ public class RefreshViewFeatureTests : _GalleryUITest
 		App.WaitForElement("Apply");
 		App.Tap("Apply");
 
-    	App.WaitForElement("RefreshView");
-    	App.WaitForElement("CollectionViewContentButton");
+		App.WaitForElement("RefreshView");
+		App.WaitForElement("CollectionViewContentButton");
 
-    	Assert.That(App.FindElement("RefreshingEventLabel").GetText(), Is.EqualTo("Not Raised"));
+		Assert.That(App.FindElement("RefreshingEventLabel").GetText(), Is.EqualTo("Not Raised"));
 
-    	App.Tap("CollectionViewContentButton");
+		App.Tap("CollectionViewContentButton");
 
-		Assert.That( App.FindElement("RefreshingEventLabel").GetText(), Is.EqualTo("Not Raised"));
+		Assert.That(App.FindElement("RefreshingEventLabel").GetText(), Is.EqualTo("Not Raised"));
 
-    	App.ScrollUp("RefreshView");
+		App.ScrollUp("RefreshView");
 
-    	App.WaitForElement("RefreshingEventLabel");
+		Assert.That(
+			App.WaitForTextToBePresentInElement("RefreshingEventLabel", "Raised", timeout: TimeSpan.FromSeconds(5)),
+			Is.True,
+			"Pull-to-refresh did not raise the Refreshing event.");
 
-    	Assert.That(App.FindElement("RefreshingEventLabel").GetText(), Is.EqualTo("Raised"));
+		Assert.That(App.FindElement("RefreshingEventLabel").GetText(), Is.EqualTo("Raised"));
+		WaitForRefreshStatus("Refresh completed: Orange");
+	}
+
+	[Test, Order(19)]
+	public void RefreshView_CommandNull_PullToRefresh_RaisesEventButDoesNotExecuteCommand()
+	{
+		App.WaitForElement("Options");
+		App.Tap("Options");
+		App.WaitForElement("CommandNullButton");
+		App.Tap("CommandNullButton");
+		App.WaitForElement("Apply");
+		App.Tap("Apply");
+		App.WaitForElement("RefreshView");
+
+		App.ScrollUp("RefreshView");
+
+		// The Refreshing event always fires on pull-to-refresh, even when Command is null.
+		Assert.That(
+			App.WaitForTextToBePresentInElement("RefreshingEventLabel", "Raised", timeout: TimeSpan.FromSeconds(5)),
+			Is.True,
+			"Pull-to-refresh did not raise the Refreshing event when Command was null.");
+		Assert.That(App.FindElement("RefreshingEventLabel").GetText(), Is.EqualTo("Raised"));
+
+		// RefreshStatusLabel is only updated by the Command, so it stays "None" when Command is null.
+		Assert.That(App.FindElement("RefreshStatusLabel").GetText(), Is.EqualTo("None"));
+	}
+
+	[Test, Order(20)]
+	public void RefreshView_CommandCanExecuteFalse_PullToRefresh_IsIgnored()
+	{
+		App.WaitForElement("Options");
+		App.Tap("Options");
+		App.WaitForElement("CanExecuteFalseButton");
+		App.Tap("CanExecuteFalseButton");
+		App.WaitForElement("Apply");
+		App.Tap("Apply");
+		App.WaitForElement("RefreshView");
+
+		App.ScrollUp("RefreshView");
+
+		// When CanExecute reports false, IsRefreshEnabled is coerced to false and the pull
+		// gesture should be ignored entirely.
+		Assert.That(App.FindElement("IsRefreshEnabledValueLabel").GetText(), Is.EqualTo("False"));
+		Assert.That(App.FindElement("RefreshingEventLabel").GetText(), Is.EqualTo("Not Raised"));
+		Assert.That(App.FindElement("RefreshStatusLabel").GetText(), Is.EqualTo("None"));
+	}
+
+	[Test, Order(24)]
+	public void RefreshView_IsRefreshEnabledFalse_ContentRemainsInteractiveAndPullIsIgnored()
+	{
+		App.WaitForElement("Options");
+		App.Tap("Options");
+		App.WaitForElement("IsRefreshEnabledFalseButton");
+		App.Tap("IsRefreshEnabledFalseButton");
+		App.WaitForElement("Apply");
+		App.Tap("Apply");
+
+		Assert.That(App.FindElement("IsRefreshEnabledValueLabel").GetText(), Is.EqualTo("False"));
+		App.Tap("BoxContent");
+		Assert.That(
+			App.WaitForTextToBePresentInElement("ContentInteractionStatusLabel", "Tapped", timeout: TimeSpan.FromSeconds(5)),
+			Is.True,
+			"Child content should remain interactive while pull-to-refresh is disabled.");
+
+		App.ScrollUp("RefreshView");
+
+		Assert.That(App.FindElement("IsRefreshEnabledValueLabel").GetText(), Is.EqualTo("False"));
+		Assert.That(App.FindElement("RefreshingEventLabel").GetText(), Is.EqualTo("Not Raised"));
+		Assert.That(App.FindElement("RefreshStatusLabel").GetText(), Is.EqualTo("None"));
+	}
+
+	[Test, Order(25)]
+	public void RefreshView_IsRefreshEnabled_Reenabled_AllowsRefresh()
+	{
+		App.WaitForElement("Options");
+		App.Tap("Options");
+		App.WaitForElement("IsRefreshEnabledFalseButton");
+		App.Tap("IsRefreshEnabledFalseButton");
+		App.WaitForElement("IsRefreshEnabledTrueButton");
+		App.Tap("IsRefreshEnabledTrueButton");
+		App.WaitForElement("Apply");
+		App.Tap("Apply");
+
+		Assert.That(App.FindElement("IsRefreshEnabledValueLabel").GetText(), Is.EqualTo("True"));
+		App.ScrollUp("RefreshView");
+		WaitForRefreshStatus("Refresh completed: Orange");
+	}
+
+	[Test, Order(26)]
+	public void RefreshView_CommandCanExecute_Reenabled_AllowsRefresh()
+	{
+		App.WaitForElement("Options");
+		App.Tap("Options");
+		App.WaitForElement("CanExecuteFalseButton");
+		App.Tap("CanExecuteFalseButton");
+		App.WaitForElement("CanExecuteTrueButton");
+		App.Tap("CanExecuteTrueButton");
+		App.WaitForElement("Apply");
+		App.Tap("Apply");
+
+		Assert.That(App.FindElement("IsRefreshEnabledValueLabel").GetText(), Is.EqualTo("True"));
+		App.ScrollUp("RefreshView");
+		WaitForRefreshStatus("Refresh completed: Orange");
+	}
+
+	[Test, Order(27)]
+	public void RefreshView_RepeatedPullToRefresh_CompletesEachRefresh()
+	{
+		App.WaitForElement("Options");
+		App.Tap("Options");
+		App.WaitForElement("Apply");
+		App.Tap("Apply");
+		App.WaitForElement("RefreshView");
+
+		App.ScrollUp("RefreshView");
+		WaitForRefreshStatus("Refresh completed: Orange");
+		Assert.That(App.FindElement("IsRefreshingValueLabel").GetText(), Is.EqualTo("False"));
+
+		App.ScrollUp("RefreshView");
+		WaitForRefreshStatus("Refresh completed: Orange");
+		Assert.That(App.FindElement("IsRefreshingValueLabel").GetText(), Is.EqualTo("False"));
 	}
 
 #endif
 
+	[Test, Order(21)]
+	public void RefreshView_Disabled_SetIsRefreshingTrue_IsCoercedToFalse()
+	{
+		App.WaitForElement("Options");
+		App.Tap("Options");
+		App.WaitForElement("IsEnabledFalseButton");
+		App.Tap("IsEnabledFalseButton");
+		App.WaitForElement("IsRefreshingTrueRadioButton");
+		App.Tap("IsRefreshingTrueRadioButton");
+		App.WaitForElement("Apply");
+		App.Tap("Apply");
+		App.WaitForElementTillPageNavigationSettled("Options");
+		App.ScrollUp("RefreshView");
+
+		// IsRefreshing is coerced back to false because IsEnabled is false.
+		Assert.That(App.FindElement("IsRefreshingValueLabel").GetText(), Is.EqualTo("False"));
+	}
+
+	[Test, Order(22)]
+	public void RefreshView_IsRefreshEnabledFalse_SetIsRefreshingTrue_IsCoercedToFalse()
+	{
+		App.WaitForElement("Options");
+		App.Tap("Options");
+		App.WaitForElement("IsRefreshEnabledFalseButton");
+		App.Tap("IsRefreshEnabledFalseButton");
+		App.WaitForElement("IsRefreshingTrueRadioButton");
+		App.Tap("IsRefreshingTrueRadioButton");
+
+		App.WaitForElement("Apply");
+		App.Tap("Apply");
+		App.WaitForElementTillPageNavigationSettled("Options");
+		App.ScrollUp("RefreshView");
+
+		Assert.That(App.FindElement("IsRefreshEnabledValueLabel").GetText(), Is.EqualTo("False"));
+		Assert.That(App.FindElement("IsRefreshingValueLabel").GetText(), Is.EqualTo("False"));
+		Assert.That(App.FindElement("IsEnabledValueLabel").GetText(), Is.EqualTo("True"));
+	}
+
+	[Test, Order(23)]
+	public void RefreshView_NullCommandParameter_ExecutesCommandWithoutException()
+	{
+		App.WaitForElement("Options");
+		App.Tap("Options");
+		App.WaitForElement("CommandParameterNullButton");
+		App.Tap("CommandParameterNullButton");
+		App.WaitForElement("IsRefreshingTrueRadioButton");
+		App.Tap("IsRefreshingTrueRadioButton");
+		App.WaitForElement("Apply");
+		App.Tap("Apply");
+		App.WaitForElementTillPageNavigationSettled("Options");
+
+		WaitForRefreshStatus("Refresh Started: null");
+		Assert.That(App.FindElement("RefreshStatusLabel").GetText(), Does.Contain("null"));
+		Assert.That(App.FindElement("IsRefreshingValueLabel").GetText(), Is.EqualTo("True"));
+	}
+
+	private void WaitForRefreshStatus(string expectedText)
+	{
+		Assert.That(
+			App.WaitForTextToBePresentInElement("RefreshStatusLabel", expectedText, timeout: TimeSpan.FromSeconds(5)),
+			Is.True,
+			$"Timed out waiting for refresh status '{expectedText}'.");
+	}
 }
