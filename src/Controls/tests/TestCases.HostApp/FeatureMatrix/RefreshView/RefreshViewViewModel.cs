@@ -20,6 +20,12 @@ public class RefreshViewViewModel : INotifyPropertyChanged
 	private string _refreshStatusText = "None";
 	private bool _canExecuteCommand = true;
 
+	public IReadOnlyList<string> CollectionViewItems { get; } =
+	[
+		"Item 1", "Item 2", "Item 3", "Item 4", "Item 5",
+		"Item 6", "Item 7", "Item 8", "Item 9", "Item 10"
+	];
+
 	public event PropertyChangedEventHandler PropertyChanged;
 
 	// Keeps a reference to the original Command so it can be restored after testing the
@@ -200,9 +206,12 @@ public class RefreshViewViewModel : INotifyPropertyChanged
 			{
 				_refreshColor = value;
 				OnPropertyChanged();
+				OnPropertyChanged(nameof(RefreshColorHex));
 			}
 		}
 	}
+
+	public string RefreshColorHex => RefreshColor?.ToHex() ?? "null";
 
 	public Color BoxViewColor
 	{
